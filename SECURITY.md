@@ -36,7 +36,7 @@ Report privately via one of these channels:
 
 1. **GitHub private security advisory** — go to the repository's Security tab
    and click "Report a vulnerability"
-2. **Email** — send details to **kaungzayarmin71@gmail.com** with the subject
+2. **Email** — send details to **minglenn@outlook.com** with the subject
    line `[Cloak Security]`
 
 Include:
