@@ -801,7 +801,7 @@ function downloadOutput(outCols, outRows, filename) {
   const ws  = XLSX.utils.aoa_to_sheet(aoa);
   const wb  = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-  XLSX.writeFile(wb, filename, { compression: true });
+  XLSX.writeFile(wb, filename, { compression: true, compressionOptions: { level: 9 } });
 }
 
 // ── UI helpers ────────────────────────────────────────────────────────────
