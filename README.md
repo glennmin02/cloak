@@ -10,7 +10,7 @@ Runs entirely in your browser — nothing is uploaded or stored anywhere.
 
 **[Download cloak.html](https://github.com/glennmin02/cloak/releases/latest/download/cloak.html)**
 
-Save the file, double-click it, and open it in **Chrome or Edge**.  
+Save the file, double-click it, and open it in your browser. Works best in **Chrome or Edge**.  
 No installation, no Python, no terminal.
 
 ---
@@ -37,7 +37,7 @@ No installation, no Python, no terminal.
 
 ## Requirements
 
-- **Browser:** Chrome or Edge (Safari not supported)
+- **Browser:** Any modern browser. Works best in Chrome or Edge.
 - **File size:** under 50 MB
 - **Formats:** `.xlsx`, `.xls`, `.csv`
 
