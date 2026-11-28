@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:            #EDEDEB;
+  --surface:       #FFFFFF;
+  --border:        #E0E0DC;
+  --border-focus:  #1446F5;
+  --text:          #0D0D0D;
+  --text-muted:    #737370;
+  --text-light:    #AEAEAA;
+  --primary:       #1446F5;
+  --primary-hover: #0F3ADB;
+  --primary-bg:    #EBF0FF;
+  --danger:        #D92626;
+  --success:       #16A34A;
+  --radius:        4px;
+  --shadow:        0 1px 3px rgba(0,0,0,.07);
+  --shadow-md:     0 6px 20px rgba(0,0,0,.09);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ── */
+.container { max-width: 1060px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+/* ── Header ── */
+.site-header { margin-bottom: 3rem; }
+.logo        { display: flex; align-items: center; gap: .6rem; }
+.logo-bar    { width: 28px; height: 7px; background: var(--text); border-radius: 1px; flex-shrink: 0; }
+.logo-name   { font-size: 1.375rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.logo-badge  {
+  font-size: .68rem; font-weight: 500; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: .15rem .55rem; margin-left: .25rem; white-space: nowrap;
+}
+.site-tagline { font-size: .875rem; color: var(--text-muted); margin-top: .55rem; font-weight: 400; }
+.version-tag  { font-size: .72rem; color: var(--text-muted); margin-top: .25rem; display: block; }
+
+/* ── Error screen ── */
+#load-error {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60vh; gap: 1rem; text-align: center;
+}
+#load-error h2 { font-size: 1.125rem; font-weight: 600; }
+#load-error p  { color: var(--text-muted); font-size: .875rem; max-width: 400px; line-height: 1.6; }
+
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ── Upload ── */
+#upload-section .card { padding: 2rem; }
+
+.drop-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 4rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+  user-select: none;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+}
+.drop-zone:hover .dz-icon, .drop-zone.drag-over .dz-icon { color: var(--primary); }
+
+.dz-icon  { margin-bottom: 1.25rem; color: var(--text-light); transition: color .12s; }
+.dz-title { font-size: 1.0625rem; font-weight: 600; margin-bottom: .4rem; }
+.dz-sub   { font-size: .875rem; color: var(--text-muted); }
+.link     { color: var(--primary); text-decoration: underline; cursor: pointer; text-underline-offset: 2px; }
+
+.formats  { margin-top: 1.5rem; display: flex; justify-content: center; gap: .4rem; }
+.fmt {
+  font-size: .72rem; font-weight: 600; padding: .2rem .5rem;
+  border-radius: 3px; background: var(--bg); color: var(--text-muted);
+  border: 1px solid var(--border); letter-spacing: .03em;
+}
+
+/* ── Legend ── */
+.legend { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.legend summary {
+  padding: .625rem 1rem; cursor: pointer; user-select: none;
+  font-size: .78rem; font-weight: 500; color: var(--text-muted);
+  display: flex; align-items: center; gap: .4rem;
+  background: var(--bg); list-style: none;
+}
+.legend summary::-webkit-details-marker { display: none; }
+.legend summary::before { content: '▶'; font-size: .55rem; transition: transform .12s; }
+details[open] .legend summary::before { transform: rotate(90deg); }
+.legend-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.legend-table th {
+  padding: .5rem 1rem; text-align: left; font-size: .72rem; font-weight: 600;
+  color: var(--text-muted); background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.legend-table td { padding: .55rem 1rem; border-top: 1px solid var(--border); vertical-align: top; }
+.legend-table tr:last-child td { border-bottom: none; }
+.legend-table td:first-child { width: 110px; }
+.legend-table td:last-child  { font-family: ui-monospace, monospace; font-size: .74rem; color: var(--text-muted); }
+.leg-chip {
+  display: inline-block; padding: .15rem .5rem; border-radius: 3px;
+  font-size: .71rem; font-weight: 600; white-space: nowrap;
+}
+
+/* ── Config section ── */
+#config-section { display: flex; flex-direction: column; gap: .875rem; }
+
+.config-top {
+  padding: .75rem 1.25rem;
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.file-pill {
+  display: flex; align-items: center; gap: .4rem;
+  background: var(--bg); border-radius: 3px;
+  padding: .3rem .7rem .3rem .5rem; font-size: .8125rem;
+}
+.file-pill .fp-name { font-weight: 600; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-pill .fp-meta { color: var(--text-muted); }
+.toolbar { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .4rem .875rem; border: 1px solid transparent;
+  border-radius: var(--radius); font-size: .8125rem; font-weight: 500;
+  cursor: pointer; transition: all .1s; white-space: nowrap;
+  font-family: inherit;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary {
+  background: var(--primary); color: white; border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover:not(:disabled) { background: var(--bg); }
+.btn-ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+.btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--bg); }
+.btn-sm { padding: .28rem .625rem; font-size: .75rem; }
+.divider { width: 1px; height: 16px; background: var(--border); }
+
+/* ── Stats bar ── */
+.stats-bar {
+  padding: .55rem 1.25rem;
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); background: var(--bg);
+  font-size: .78rem; color: var(--text-muted);
+}
+.stat-chip {
+  display: inline-flex; align-items: center;
+  padding: .15rem .5rem; border-radius: 3px; font-size: .73rem; font-weight: 600;
+}
+
+/* chip colours — slightly desaturated, coherent palette */
+.chip-mask      { background: #FEF3C7; color: #78350F; }
+.chip-partial   { background: #CFFAFE; color: #0E7490; }
+.chip-generalize{ background: #DCFCE7; color: #15803D; }
+.chip-pseudonym { background: #DBEAFE; color: #1E40AF; }
+.chip-hash      { background: #EDE9FE; color: #5B21B6; }
+.chip-zeroise   { background: #FFE4E6; color: #9F1239; }
+.chip-drop      { background: #FEE2E2; color: #991B1B; }
+.chip-none      { background: #F0F0EE; color: #737370; }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .8375rem; }
+thead { background: var(--bg); }
+th {
+  padding: .5rem 1rem; text-align: left;
+  font-size: .73rem; font-weight: 600; color: var(--text-muted);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+td { padding: .6rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #FAFAF8; }
+
+/* Row tints */
+tr[data-t="mask"]        td { background: #FFFBEB; }
+tr[data-t="partial"]     td { background: #F0FDFF; }
+tr[data-t="generalize"]  td { background: #F0FDF4; }
+tr[data-t="pseudonym"]   td { background: #EFF6FF; }
+tr[data-t="hash"]        td { background: #FAF5FF; }
+tr[data-t="zeroise"]     td { background: #FFF1F2; }
+tr[data-t="drop"]        td { background: #FEF2F2; opacity: .6; }
+tr[data-t="drop"] .col-name { text-decoration: line-through; color: var(--text-muted); }
+
+/* Left border accent */
+tr[data-t="mask"]        td:first-child { border-left: 3px solid #F59E0B; }
+tr[data-t="partial"]     td:first-child { border-left: 3px solid #06B6D4; }
+tr[data-t="generalize"]  td:first-child { border-left: 3px solid #22C55E; }
+tr[data-t="pseudonym"]   td:first-child { border-left: 3px solid #3B82F6; }
+tr[data-t="hash"]        td:first-child { border-left: 3px solid #A855F7; }
+tr[data-t="zeroise"]     td:first-child { border-left: 3px solid #F43F5E; }
+tr[data-t="drop"]        td:first-child { border-left: 3px solid #EF4444; }
+tr[data-t="none"]        td:first-child { border-left: 3px solid transparent; }
+
+.col-name  { font-weight: 500; }
+.sample-val {
+  color: var(--text-muted); font-size: .78rem;
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Treatment select */
+.treat-select {
+  padding: .32rem .45rem; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: .8rem; cursor: pointer; background: var(--surface);
+  min-width: 128px; font-family: inherit; color: var(--text);
+}
+.treat-select:focus { outline: none; border-color: var(--border-focus); }
+
+/* Options cell */
+.opts { display: flex; align-items: center; gap: .4rem; }
+.opts label {
+  font-size: .78rem; color: var(--text-muted); white-space: nowrap;
+  display: flex; align-items: center; gap: .3rem;
+}
+.opts input[type="text"],
+.opts input[type="number"] {
+  width: 76px; padding: .28rem .4rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: .78rem; font-family: inherit; color: var(--text);
+}
+.opts input:focus  { outline: none; border-color: var(--border-focus); }
+.opts select {
+  padding: .28rem .4rem; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: .78rem; background: var(--surface); cursor: pointer; font-family: inherit;
+}
+.opts select:focus { outline: none; border-color: var(--border-focus); }
+.opts .note { font-size: .74rem; color: var(--text-light); }
+
+/* Action bar */
+.action-bar {
+  padding: .875rem 1.25rem;
+  display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+  border-top: 1px solid var(--border);
+}
+.action-bar .hint { font-size: .8rem; color: var(--text-muted); margin-right: auto; }
+
+/* Loading */
+#loading {
+  position: fixed; inset: 0; background: rgba(237,237,235,.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .75rem; z-index: 200; backdrop-filter: blur(2px);
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 2.5px solid var(--border); border-top-color: var(--primary);
+  border-radius: 50%; animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading-text { font-size: .875rem; color: var(--text-muted); font-weight: 500; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--text); color: white;
+  padding: .65rem 1rem; border-radius: var(--radius); font-size: .8375rem; font-weight: 500;
+  opacity: 0; transition: opacity .15s; pointer-events: none;
+  z-index: 300; max-width: 300px; box-shadow: var(--shadow-md);
+}
+#toast.show    { opacity: 1; }
+#toast.error   { background: var(--danger); }
+#toast.success { background: var(--success); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- SheetJS not loaded fallback -->
+<div id="load-error" class="hidden">
+  <div class="logo" style="margin-bottom:1.5rem">
+    <div class="logo-bar"></div>
+    <span class="logo-name">Cloak</span>
+  </div>
+  <h2>Library failed to load</h2>
+  <p>Cloak works in <strong>Chrome</strong> or <strong>Edge</strong>. If you are using Safari, please open this file in Chrome or Edge instead. If the library still fails to load, check your internet connection or use the offline version of this file.</p>
+</div>
+
+<div id="app" class="hidden">
+<div class="container">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-bar"></div>
+      <span class="logo-name">Cloak</span>
+      <span class="logo-badge">Chrome &amp; Edge</span>
+    </div>
+    <p class="site-tagline">Redact sensitive columns before sharing files with AI.</p>
+    <span class="version-tag">v1.0.0</span>
+  </header>
+
+  <!-- Step 1: Upload -->
+  <section id="upload-section">
+    <div class="card">
+      <div id="drop-zone" class="drop-zone">
+        <div class="dz-icon">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </div>
+        <p class="dz-title">Drop a file to begin</p>
+        <p class="dz-sub">or <label for="file-input" class="link">browse files</label> · nothing leaves your device</p>
+        <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+        <div class="formats">
+          <span class="fmt">XLSX</span>
+          <span class="fmt">XLS</span>
+          <span class="fmt">CSV</span>
+        </div>
+      </div>
+
+      <!-- Treatment legend -->
+      <details class="legend">
+        <summary>What each treatment does</summary>
+        <table class="legend-table">
+          <thead><tr><th>Treatment</th><th>What it does</th><th>Output example</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="leg-chip chip-none">Keep</span></td>
+              <td>Leave the value unchanged.</td>
+              <td>John Doe → John Doe</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-mask">Mask</span></td>
+              <td>Replace the value with <code>[REDACTED]</code>. Best for dates of birth and addresses.</td>
+              <td>12 Jan 1990 → [REDACTED]</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-partial">Partial</span></td>
+              <td>Show only a fragment — the rest becomes asterisks. Configure the type for the right pattern.</td>
+              <td>S1234567A → S*****67A<br>john@co.sg → j***@***.sg</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-generalize">Generalize</span></td>
+              <td>Replace a number with its range bucket. The AI sees a band, not the exact figure.</td>
+              <td>55,000 → 50,000 – 59,999</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-zeroise">Zeroise</span></td>
+              <td>Replace with <code>0</code>. Keeps the column present but fully blanks numeric values.</td>
+              <td>72,500 → 0</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-pseudonym">Pseudonym</span></td>
+              <td>Replace each unique value with a consistent fake ID. Same person, same ID — relationships survive.</td>
+              <td>John Doe → EMP_0001<br>Jane Smith → EMP_0002</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-hash">Hash</span></td>
+              <td>One-way SHA-256 hash. Duplicates are still detectable, but the original can't be recovered.</td>
+              <td>S1234567A → a3f1c9e2b8d47e06</td>
+            </tr>
+            <tr>
+              <td><span class="leg-chip chip-drop">Remove col</span></td>
+              <td>Delete the column entirely from the output file.</td>
+              <td>(column removed)</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+
+  <!-- Step 2: Configure + Redact -->
+  <section id="config-section" class="hidden">
+    <div class="card">
+
+      <div class="config-top">
+        <div class="file-pill">
+          <span>📄</span>
+          <span class="fp-name" id="file-name">file.xlsx</span>
+          <span class="fp-meta" id="col-count"></span>
+        </div>
+        <div class="toolbar">
+          <button id="detect-btn" class="btn btn-secondary btn-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Detect sensitive columns
+          </button>
+          <div class="divider"></div>
+          <button id="reset-btn" class="btn btn-ghost btn-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.02"/></svg>
+            New file
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <span>Summary</span>
+        <span style="color:var(--border)">·</span>
+        <span id="stats-chips"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%">Column</th>
+              <th style="width:26%">Sample values</th>
+              <th style="width:20%">Treatment</th>
+              <th>Options</th>
+            </tr>
+          </thead>
+          <tbody id="col-body"></tbody>
+        </table>
+      </div>
+
+      <div class="action-bar">
+        <span class="hint" id="action-hint">Set a treatment for each sensitive column, then download.</span>
+        <button id="redact-btn" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Redact &amp; download
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+</div>
+
+<!-- Loading -->
+<div id="loading" class="hidden">
+  <div class="spinner"></div>
+  <span id="loading-text">Working…</span>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- SheetJS from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+// ── SheetJS guard ─────────────────────────────────────────────────────────
+if (typeof XLSX === 'undefined') {
+  document.getElementById('load-error').classList.remove('hidden');
+} else {
+  document.getElementById('app').classList.remove('hidden');
+}
+
+// ── State ─────────────────────────────────────────────────────────────────
+const state = {
+  file: null,
+  columns: [],
+  rows: [],
+  config: {},
+};
+
+// ── Constants ─────────────────────────────────────────────────────────────
+const TREATMENTS = [
+  { value: 'none',       label: 'Keep',        chipClass: 'chip-none' },
+  { value: 'mask',       label: 'Mask',         chipClass: 'chip-mask' },
+  { value: 'partial',    label: 'Partial',      chipClass: 'chip-partial' },
+  { value: 'generalize', label: 'Generalize',   chipClass: 'chip-generalize' },
+  { value: 'zeroise',    label: 'Zeroise',      chipClass: 'chip-zeroise' },
+  { value: 'pseudonym',  label: 'Pseudonym',    chipClass: 'chip-pseudonym' },
+  { value: 'hash',       label: 'Hash',         chipClass: 'chip-hash' },
+  { value: 'drop',       label: 'Remove col',   chipClass: 'chip-drop' },
+];
+const TREATMENT_LABELS = Object.fromEntries(TREATMENTS.map(t => [t.value, t.label]));
+const CHIP_CLASSES     = Object.fromEntries(TREATMENTS.map(t => [t.value, t.chipClass]));
+
+const PARTIAL_TYPES = [
+  { value: 'auto',     label: 'Auto-detect' },
+  { value: 'nric',     label: 'NRIC / FIN' },
+  { value: 'passport', label: 'Passport' },
+  { value: 'email',    label: 'Email' },
+  { value: 'phone',    label: 'Phone' },
+  { value: 'name',     label: 'Name' },
+];
+
+// ── Auto-detect ───────────────────────────────────────────────────────────
+const NRIC_RE     = /^[STFGM]\d{7}[A-Z]$/i;
+const PASSPORT_RE = /^[A-Z]\d{7,8}$/i;
+const EMAIL_RE    = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+const PHONE_RE    = /^[\+\s\-\(\)]*\d[\d\s\-\(\)]{6,14}$/;
+
+const COLUMN_RULES = [
+  [["nric","fin","ic_no","id_no","national_id","id_number"],    {treatment:"partial",    options:{type:"nric"}}],
+  [["passport"],                                                 {treatment:"partial",    options:{type:"passport"}}],
+  [["email","e_mail","email_address"],                          {treatment:"partial",    options:{type:"email"}}],
+  [["phone","mobile","tel","telephone","contact_no","hp","handphone","cell"], {treatment:"partial", options:{type:"phone"}}],
+  [["salary","wage","pay","income","compensation","ctc","basic","gross","net_pay"], {treatment:"generalize", options:{bucket_size:10000}}],
+  [["name","fullname","full_name","employee_name","staff_name"],{treatment:"pseudonym",  options:{prefix:"EMP"}}],
+  [["dob","birth","birthday","date_of_birth","birth_date"],     {treatment:"mask",       options:{}}],
+  [["address","addr","street","postal","home_address"],         {treatment:"mask",       options:{}}],
+  [["bank","account_no","account_number","bank_account","iban"],{treatment:"mask",       options:{}}],
+];
+
+function detectColumn(colName, sampleValues) {
+  const key = colName.toLowerCase().replace(/[\s\-]/g, '_');
+  for (const [keywords, suggestion] of COLUMN_RULES) {
+    for (const kw of keywords) {
+      if (kw === key || key.includes(kw))
+        return { treatment: suggestion.treatment, options: { ...suggestion.options } };
+    }
+  }
+  const nonNull = sampleValues.map(v => String(v).trim())
+    .filter(v => v && !['nan','none','null'].includes(v.toLowerCase()));
+  if (!nonNull.length) return { treatment: 'none', options: {} };
+  const threshold = Math.max(1, nonNull.length * 0.6);
+  if (nonNull.filter(v => NRIC_RE.test(v)).length     >= threshold) return { treatment: 'partial',  options: { type: 'nric' } };
+  if (nonNull.filter(v => EMAIL_RE.test(v)).length    >= threshold) return { treatment: 'partial',  options: { type: 'email' } };
+  if (nonNull.filter(v => PASSPORT_RE.test(v)).length >= threshold) return { treatment: 'partial',  options: { type: 'passport' } };
+  if (nonNull.filter(v => PHONE_RE.test(v)).length    >= threshold) return { treatment: 'partial',  options: { type: 'phone' } };
+  return { treatment: 'none', options: {} };
+}
+
+// ── Treatments ────────────────────────────────────────────────────────────
+function fnvHash16(str) {
+  let h1 = 2166136261, h2 = 0x27d4eb2f;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619);
+    h2 = Math.imul(h2 ^ (c * 31 + i), 16777619);
+  }
+  return [(h1>>>0).toString(16).padStart(8,'0'), (h2>>>0).toString(16).padStart(8,'0')].join('');
+}
+
+async function sha256hex16(str) {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    try {
+      const enc = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('').slice(0, 16);
+    } catch (_) {}
+  }
+  return fnvHash16(str);
+}
+
+function partialRedact(value, ptype) {
+  const s = String(value).trim();
+  if (!s) return value;
+  if (ptype === 'auto') {
+    if (NRIC_RE.test(s))          ptype = 'nric';
+    else if (EMAIL_RE.test(s))    ptype = 'email';
+    else if (PASSPORT_RE.test(s)) ptype = 'passport';
+    else if (PHONE_RE.test(s))    ptype = 'phone';
+    else                          ptype = '_fallback';
+  }
+  if (ptype === 'nric' || ptype === 'fin')
+    return s.length > 4 ? s[0] + '*'.repeat(s.length - 4) + s.slice(-3) : '****';
+  if (ptype === 'passport')
+    return s.length > 4 ? s[0] + '****' + s.slice(-3) : '****';
+  if (ptype === 'email') {
+    if (s.includes('@')) {
+      const [local, domain] = s.split('@', 2);
+      const tld = domain.includes('.') ? domain.slice(domain.lastIndexOf('.')) : '';
+      return `${local[0] || ''}***@***${tld}`;
+    }
+    return '***@***';
+  }
+  if (ptype === 'phone') {
+    const digits = s.replace(/\D/g, '');
+    return digits.length >= 4 ? '****' + digits.slice(-4) : '****';
+  }
+  if (ptype === 'name')
+    return s.split(' ').map(w => w.length > 0 ? w[0] + '***' : '').join(' ');
+  if (s.length > 2) {
+    const keep = Math.max(1, Math.floor(s.length / 4));
+    return s[0] + '*'.repeat(s.length - keep - 1) + s.slice(-keep);
+  }
+  return '**';
+}
+
+function generalizeNumber(value, bucketSize) {
+  const clean = String(value).replace(/[$,\s]/g, '');
+  const num   = parseFloat(clean);
+  if (isNaN(num)) return '[REDACTED]';
+  const bucket = parseInt(bucketSize) || 10000;
+  const lower  = Math.floor(num / bucket) * bucket;
+  const upper  = lower + bucket - 1;
+  return lower.toLocaleString('en-US') + ' – ' + upper.toLocaleString('en-US');
+}
+
+// ── Redaction pipeline ────────────────────────────────────────────────────
+async function redactRows(rows, columns, config) {
+  const dropCols = new Set(columns.filter(c => config[c]?.treatment === 'drop'));
+  const outCols  = columns.filter(c => !dropCols.has(c));
+
+  const pseudoMaps = {};
+  for (const col of outCols) {
+    if (config[col]?.treatment !== 'pseudonym') continue;
+    const prefix = config[col].options?.prefix || 'ID';
+    const map = {}; let counter = 1;
+    for (const row of rows) {
+      const v = String(row[col] ?? '').trim();
+      if (v && !['', 'nan', 'none'].includes(v.toLowerCase()) && !(v in map))
+        map[v] = `${prefix}_${String(counter++).padStart(4, '0')}`;
+    }
+    pseudoMaps[col] = map;
+  }
+
+  const hashCols = outCols.filter(c => config[c]?.treatment === 'hash');
+  const toHash   = new Set();
+  for (const col of hashCols)
+    for (const row of rows) {
+      const v = String(row[col] ?? '').trim();
+      if (v && !['', 'nan', 'none', 'null'].includes(v.toLowerCase())) toHash.add(v);
+    }
+  const hashMap = new Map();
+  await Promise.all([...toHash].map(async v => { hashMap.set(v, await sha256hex16(v)); }));
+
+  const EMPTY = new Set(['', 'nan', 'none', 'null', 'NaN', 'None']);
+
+  // Process in batches — yields to the browser between chunks so the spinner
+  // stays alive and large files don't freeze the tab
+  const BATCH   = 10_000;
+  const outRows = [];
+  for (let i = 0; i < rows.length; i += BATCH) {
+    const slice = rows.slice(i, i + BATCH);
+    for (const row of slice) {
+      const out = {};
+      for (const col of outCols) {
+        const cfg    = config[col] || { treatment: 'none', options: {} };
+        const raw    = row[col];
+        const strVal = String(raw ?? '').trim();
+        if (raw === null || raw === undefined || EMPTY.has(strVal)) { out[col] = raw ?? ''; continue; }
+        switch (cfg.treatment) {
+          case 'none':       out[col] = raw; break;
+          case 'mask':       out[col] = '[REDACTED]'; break;
+          case 'zeroise':    out[col] = 0; break;
+          case 'hash':       out[col] = hashMap.get(strVal) ?? strVal; break;
+          case 'partial':    out[col] = partialRedact(strVal, cfg.options?.type || 'auto'); break;
+          case 'pseudonym':  out[col] = pseudoMaps[col]?.[strVal] ?? strVal; break;
+          case 'generalize': out[col] = generalizeNumber(raw, cfg.options?.bucket_size ?? 10000); break;
+          default:           out[col] = raw;
+        }
+      }
+      outRows.push(out);
+    }
+    // Yield between batches and update progress
+    if (i + BATCH < rows.length) {
+      const pct = Math.round(((i + BATCH) / rows.length) * 100);
+      $('loading-text').textContent = `Redacting… ${pct}%`;
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  return { outCols, outRows };
+}
+
+// ── File I/O ──────────────────────────────────────────────────────────────
+
+// Worker body — runs in a background thread so main thread stays responsive.
+// SheetJS source is prepended before this code at runtime (see buildWorker()).
+const WORKER_BODY = `
+self.onmessage = function(e) {
+  var ab = e.data.ab, ext = e.data.ext, maxRows = e.data.maxRows;
+  try {
+    var opts = { cellDates:false, raw:false, cellFormula:false, cellHTML:false, cellNF:false, cellStyles:false };
+    if (maxRows > 0) opts.sheetRows = maxRows + 1;
+    var wb;
+    if (ext === 'csv') {
+      var text = new TextDecoder('utf-8', {fatal:false}).decode(new Uint8Array(ab));
+      wb = XLSX.read(text, Object.assign({}, opts, {type:'string'}));
+    } else {
+      wb = XLSX.read(new Uint8Array(ab), Object.assign({}, opts, {type:'array'}));
+    }
+    if (!wb.SheetNames || !wb.SheetNames.length) { self.postMessage({error:'No sheets found in this file.'}); return; }
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    if (!ws) { self.postMessage({error:'File too large — keep files under 50 MB.'}); return; }
+    var aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
+    if (!aoa.length) { self.postMessage({error:'File appears to be empty.'}); return; }
+    self.postMessage({aoa: aoa});
+  } catch(err) {
+    self.postMessage({error: err.message === 'Out of memory' || /memory/i.test(err.message) ? 'File too large — keep files under 50 MB.' : (err.message || 'Failed to parse file.')});
+  }
+};
+`;
+
+function buildWorker() {
+  // CDN build: script has a src attribute pointing to xlsx CDN
+  const cdnEl = document.querySelector('script[src*="xlsx"]');
+  if (cdnEl) {
+    return new Worker(URL.createObjectURL(
+      new Blob([`importScripts('${cdnEl.src}');\n${WORKER_BODY}`], { type: 'text/javascript' })
+    ));
+  }
+  // Offline build: SheetJS is an inline script (first script whose comment starts with /* SheetJS)
+  for (const s of document.scripts) {
+    if (!s.src && s.textContent.trim().startsWith('/* SheetJS')) {
+      return new Worker(URL.createObjectURL(
+        new Blob([s.textContent + '\n' + WORKER_BODY], { type: 'text/javascript' })
+      ));
+    }
+  }
+  return null; // Worker unavailable — caller falls back to main thread
+}
+
+// maxRows: 0 = all rows; >0 = only parse that many rows (fast preview)
+function readFile(file, maxRows = 0) {
+  return new Promise((resolve, reject) => {
+    const ext    = file.name.split('.').pop().toLowerCase();
+    const worker = buildWorker();
+
+    file.arrayBuffer().then(ab => {
+      if (!worker) {
+        // Fallback: parse on main thread (may freeze UI for large files)
+        try {
+          const opts = { cellDates:false, raw:false, cellFormula:false, cellHTML:false, cellNF:false, cellStyles:false };
+          if (maxRows > 0) opts.sheetRows = maxRows + 1;
+          let wb;
+          if (ext === 'csv') {
+            const text = new TextDecoder('utf-8',{fatal:false}).decode(new Uint8Array(ab));
+            wb = XLSX.read(text, { ...opts, type:'string' });
+          } else {
+            wb = XLSX.read(new Uint8Array(ab), { ...opts, type:'array' });
+          }
+          const ws  = wb?.Sheets?.[wb.SheetNames?.[0]];
+          const aoa = ws ? XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''}) : [];
+          if (!aoa.length) { reject(new Error('File appears to be empty.')); return; }
+          const headers = aoa[0].map((h,i) => String(h).trim() || `Column_${i+1}`);
+          const rows    = aoa.slice(1).filter(r => r.some(v => v!==''&&v!=null))
+            .map(r => Object.fromEntries(headers.map((h,i) => [h, r[i]??''])));
+          resolve({ headers, rows });
+        } catch(err) { reject(err); }
+        return;
+      }
+
+      worker.onmessage = e => {
+        worker.terminate();
+        const { aoa, error } = e.data;
+        if (error) { reject(new Error(error)); return; }
+        const headers = aoa[0].map((h,i) => String(h).trim() || `Column_${i+1}`);
+        const rows    = aoa.slice(1).filter(r => r.some(v => v!==''&&v!=null))
+          .map(r => Object.fromEntries(headers.map((h,i) => [h, r[i]??''])));
+        resolve({ headers, rows });
+      };
+      worker.onerror = () => {
+        worker.terminate();
+        reject(new Error('File processing failed — the file may exceed your browser\'s memory limit.'));
+      };
+
+      // Transfer the ArrayBuffer (zero-copy) so the worker gets the full memory budget
+      worker.postMessage({ ab, ext, maxRows }, [ab]);
+    }).catch(reject);
+  });
+}
+
+function outputFilename(original) {
+  const dot  = original.lastIndexOf('.');
+  const ext  = dot >= 0 ? original.slice(dot + 1).toLowerCase() : 'xlsx';
+  const base = (dot >= 0 ? original.slice(0, dot) : original)
+    .replace(/[^\w\-]/g, '_').replace(/^_+|_+$/g, '') || 'output';
+  return `${base}_cloaked.${ext === 'csv' ? 'csv' : 'xlsx'}`;
+}
+
+function downloadOutput(outCols, outRows, filename) {
+  const aoa = [outCols, ...outRows.map(r => outCols.map(c => r[c] ?? ''))];
+  const ws  = XLSX.utils.aoa_to_sheet(aoa);
+  const wb  = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  XLSX.writeFile(wb, filename);
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const uploadSection = $('upload-section');
+const configSection = $('config-section');
+const dropZone      = $('drop-zone');
+const fileInput     = $('file-input');
+const colBody       = $('col-body');
+
+let toastTimer;
+function toast(msg, type = '') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = `show${type ? ' ' + type : ''}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
+}
+
+function setLoading(on, text = 'Working…') {
+  $('loading-text').textContent = text;
+  $('loading').classList.toggle('hidden', !on);
+}
+
+// ── Drag & drop ───────────────────────────────────────────────────────────
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0]; if (f) handleFile(f);
+});
+dropZone.addEventListener('click', e => { if (e.target.tagName !== 'LABEL') fileInput.click(); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+// ── Handle file ───────────────────────────────────────────────────────────
+async function handleFile(file) {
+  if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+    toast('Upload an Excel (.xlsx / .xls) or CSV file', 'error'); return;
+  }
+  if (file.size > 50 * 1024 * 1024) {
+    toast('File too large — keep files under 50 MB', 'error'); return;
+  }
+  state.file = file;
+  setLoading(true, 'Reading file…');
+  try {
+    // Only read 50 rows for the preview — fast even on 90 MB files
+    const { headers, rows } = await readFile(file, 50);
+    state.columns = headers;
+    state.rows    = rows;
+    state.config  = {};
+    for (const col of headers) {
+      const samples = rows.slice(0, 20).map(r => r[col]).filter(v => v !== '' && v != null);
+      state.config[col] = detectColumn(col, samples);
+    }
+    $('file-name').textContent = file.name;
+    // Row count from preview is capped — show file size instead
+    const sizeMB = (file.size / 1_048_576).toFixed(1);
+    $('col-count').textContent = `${headers.length} columns · ${sizeMB} MB`;
+    renderTable();
+    updateStats();
+    uploadSection.classList.add('hidden');
+    configSection.classList.remove('hidden');
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── Render table ──────────────────────────────────────────────────────────
+function renderTable() {
+  colBody.innerHTML = '';
+  for (const col of state.columns) {
+    const cfg = state.config[col];
+    const tr  = document.createElement('tr');
+    tr.dataset.t = cfg.treatment; tr.dataset.col = col;
+
+    const tdName   = document.createElement('td');
+    const nameSpan = document.createElement('span');
+    nameSpan.className  = 'col-name';
+    nameSpan.textContent = col;
+    tdName.appendChild(nameSpan);
+
+    const tdSample = document.createElement('td');
+    const sample   = state.rows.map(r => r[col]).filter(v => v !== '' && v != null).slice(0, 3).join(', ');
+    tdSample.className   = 'sample-val';
+    tdSample.textContent = sample || '—';
+    tdSample.title       = sample;
+
+    const tdTreat = document.createElement('td');
+    tdTreat.appendChild(buildTreatmentSelect(col, tr));
+
+    const tdOpts = document.createElement('td');
+    renderOpts(tdOpts, col);
+
+    tr.append(tdName, tdSample, tdTreat, tdOpts);
+    colBody.appendChild(tr);
+  }
+}
+
+function buildTreatmentSelect(col, tr) {
+  const sel = document.createElement('select');
+  sel.className = 'treat-select';
+  for (const t of TREATMENTS) {
+    const opt = document.createElement('option');
+    opt.value = t.value; opt.textContent = t.label;
+    if (t.value === state.config[col].treatment) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', () => {
+    state.config[col].treatment = sel.value;
+    state.config[col].options   = defaultOpts(sel.value);
+    tr.dataset.t = sel.value;
+    renderOpts(tr.children[3], col);
+    updateStats();
+  });
+  return sel;
+}
+
+function defaultOpts(treatment) {
+  if (treatment === 'partial')    return { type: 'auto' };
+  if (treatment === 'generalize') return { bucket_size: 10000 };
+  if (treatment === 'pseudonym')  return { prefix: 'ID' };
+  return {};
+}
+
+function renderOpts(td, col) {
+  const cfg = state.config[col];
+  td.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'opts';
+
+  if (cfg.treatment === 'partial') {
+    const lbl = document.createElement('label'); lbl.textContent = 'Type:';
+    const sel = document.createElement('select');
+    for (const t of PARTIAL_TYPES) {
+      const o = document.createElement('option');
+      o.value = t.value; o.textContent = t.label;
+      if ((cfg.options.type || 'auto') === t.value) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener('change', () => { cfg.options.type = sel.value; });
+    lbl.appendChild(sel); div.appendChild(lbl);
+
+  } else if (cfg.treatment === 'generalize') {
+    const lbl = document.createElement('label'); lbl.textContent = 'Bucket:';
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '1'; inp.value = cfg.options.bucket_size ?? 10000;
+    inp.addEventListener('input', () => { cfg.options.bucket_size = parseInt(inp.value) || 10000; });
+    lbl.appendChild(inp); div.appendChild(lbl);
+
+  } else if (cfg.treatment === 'pseudonym') {
+    const lbl = document.createElement('label'); lbl.textContent = 'Prefix:';
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 10; inp.value = cfg.options.prefix ?? 'ID';
+    inp.addEventListener('input', () => { cfg.options.prefix = inp.value || 'ID'; });
+    lbl.appendChild(inp); div.appendChild(lbl);
+
+  } else if (cfg.treatment === 'mask') {
+    const n = document.createElement('span'); n.className = 'note'; n.textContent = '→ [REDACTED]'; div.appendChild(n);
+  } else if (cfg.treatment === 'hash') {
+    const n = document.createElement('span'); n.className = 'note'; n.textContent = '→ 16-char hash'; div.appendChild(n);
+  } else if (cfg.treatment === 'zeroise') {
+    const n = document.createElement('span'); n.className = 'note'; n.textContent = '→ 0'; div.appendChild(n);
+  }
+
+  td.appendChild(div);
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+function updateStats() {
+  const counts = {};
+  for (const cfg of Object.values(state.config))
+    counts[cfg.treatment] = (counts[cfg.treatment] || 0) + 1;
+  const order = ['mask','partial','generalize','zeroise','pseudonym','hash','drop','none'];
+  const html  = order.filter(k => counts[k])
+    .map(k => `<span class="stat-chip ${CHIP_CLASSES[k]}">${counts[k]} ${TREATMENT_LABELS[k]}</span>`)
+    .join(' ');
+  $('stats-chips').innerHTML = html || '<span style="color:var(--text-light)">No treatments set</span>';
+}
+
+// ── Detect button ─────────────────────────────────────────────────────────
+$('detect-btn').addEventListener('click', () => {
+  for (const col of state.columns) {
+    const samples = state.rows.slice(0, 20).map(r => r[col]).filter(v => v !== '' && v != null);
+    state.config[col] = detectColumn(col, samples);
+  }
+  renderTable(); updateStats();
+  toast('Columns analysed', 'success');
+});
+
+// ── New file ──────────────────────────────────────────────────────────────
+$('reset-btn').addEventListener('click', () => {
+  state.file = null; state.columns = []; state.rows = []; state.config = {};
+  fileInput.value = ''; colBody.innerHTML = '';
+  uploadSection.classList.remove('hidden');
+  configSection.classList.add('hidden');
+});
+
+// ── Redact & download ─────────────────────────────────────────────────────
+$('redact-btn').addEventListener('click', async () => {
+  if (!state.file) return;
+  try {
+    // Re-read the full file now — preview only loaded 50 rows
+    setLoading(true, 'Reading full file…');
+    const { rows: fullRows } = await readFile(state.file, 0);
+
+    setLoading(true, 'Redacting…');
+    const { outCols, outRows } = await redactRows(fullRows, state.columns, state.config);
+
+    setLoading(true, 'Writing file…');
+    await new Promise(r => setTimeout(r, 0)); // let the UI update before heavy write
+    downloadOutput(outCols, outRows, outputFilename(state.file.name));
+    toast('Done — file saved', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+});
+</script>
+</body>
+</html>

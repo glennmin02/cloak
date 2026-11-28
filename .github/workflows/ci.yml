@@ -1,0 +1,48 @@
+name: Security CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  security:
+    name: Security checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # ── 1. CVE scan: check every package in requirements.txt ────────────
+      - name: Scan dependencies for known CVEs (pip-audit)
+        run: pip-audit -r requirements.txt --strict
+
+      # ── 2. SAST: static analysis of Python code for security issues ─────
+      #   -ll = only medium and high severity findings
+      #   skips test files (they intentionally trigger edge cases)
+      - name: Static security analysis (bandit)
+        run: bandit -r redactor/ main.py -ll --format txt
+
+      # ── 3. Tests: validate all security logic ───────────────────────────
+      - name: Run security and engine tests
+        run: pytest tests/ -v --tb=short
+
+  dependency-review:
+    name: Dependency review (PRs only)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+      # Flags newly added packages that have known vulnerabilities
+      - uses: actions/dependency-review-action@v4
