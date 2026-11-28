@@ -2,7 +2,8 @@
 
 Redact sensitive columns from Excel and CSV files before sharing them with AI tools.
 
-Runs entirely in your browser — nothing is uploaded or stored anywhere.
+Runs entirely in your browser — nothing is uploaded or stored anywhere. Turn off your
+Wi-Fi and it still works. Always review the exported file before sharing it.
 
 ---
 

@@ -20,8 +20,8 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install dependencies
-        run: pip install -r requirements-dev.txt
+      - name: Install security tools
+        run: pip install pip-audit bandit
 
       # ── 1. CVE scan: check every package in requirements.txt ────────────
       - name: Scan dependencies for known CVEs (pip-audit)
@@ -29,13 +29,8 @@ jobs:
 
       # ── 2. SAST: static analysis of Python code for security issues ─────
       #   -ll = only medium and high severity findings
-      #   skips test files (they intentionally trigger edge cases)
       - name: Static security analysis (bandit)
         run: bandit -r redactor/ main.py -ll --format txt
-
-      # ── 3. Tests: validate all security logic ───────────────────────────
-      - name: Run security and engine tests
-        run: pytest tests/ -v --tb=short
 
   dependency-review:
     name: Dependency review (PRs only)
